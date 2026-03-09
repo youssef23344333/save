@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeView – الحماية الذكية للمحتوى</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0e1a;
+      --surface: #111827;
+      --surface2: #1a2235;
+      --border: #1e2d45;
+      --accent: #00d4aa;
+      --accent2: #0066ff;
+      --danger: #ff4757;
+      --warn: #ffa502;
+      --safe: #2ed573;
+      --text: #e8f0fe;
+      --muted: #7a8ba6;
+      --glow: 0 0 30px rgba(0,212,170,0.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: 
+        radial-gradient(ellipse 80% 50% at 20% 10%, rgba(0,212,170,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(0,102,255,0.06) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── HEADER ─────────────────────────────────────────────────── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10,14,26,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      font-size: 1.3rem;
+      color: var(--accent);
+    }
+
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .status-badge {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(46,213,115,0.1);
+      border: 1px solid rgba(46,213,115,0.3);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      color: var(--safe);
+    }
+
+    .status-dot {
+      width: 8px; height: 8px;
+      background: var(--safe);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    /* ─── MAIN ───────────────────────────────────────────────────── */
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 4rem;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 3rem 0 3.5rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #fff 0%, var(--accent) 60%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.1rem;
+      max-width: 500px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.7;
+    }
+
+    /* ─── TABS ───────────────────────────────────────────────────── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 2rem;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(0,212,170,0.3);
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── CARD ───────────────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: var(--glow);
+    }
+
+    /* ─── INPUTS ─────────────────────────────────────────────────── */
+    .input-group {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+
+    input[type="text"], input[type="url"] {
+      flex: 1;
+      padding: 14px 18px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+      direction: ltr;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,212,170,0.1);
+    }
+
+    .btn {
+      padding: 14px 28px;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(0,212,170,0.25);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0,212,170,0.4);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ─── UPLOAD ZONE ────────────────────────────────────────────── */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      padding: 3rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--accent);
+      background: rgba(0,212,170,0.04);
+    }
+
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .upload-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .upload-zone p { color: var(--muted); }
+    .upload-zone strong { color: var(--accent); }
+
+    /* ─── RESULT ─────────────────────────────────────────────────── */
+    .result-card {
+      margin-top: 1.5rem;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      animation: fadeIn 0.4s ease;
+    }
+
+    .result-header {
+      padding: 1.2rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+    }
+
+    .result-safe .result-header { background: rgba(46,213,115,0.12); color: var(--safe); }
+    .result-warn .result-header { background: rgba(255,165,2,0.12); color: var(--warn); }
+    .result-danger .result-header { background: rgba(255,71,87,0.12); color: var(--danger); }
+
+    .result-body {
+      padding: 1.5rem;
+      background: var(--surface2);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .result-stat {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .result-stat label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .result-stat .value {
+      font-size: 1.4rem;
+      font-weight: 900;
+    }
+
+    /* Score bar */
+    .score-bar-wrap {
+      grid-column: 1/-1;
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .score-bar-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ─── IMAGE PREVIEW WITH BLUR ────────────────────────────────── */
+    .preview-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 1rem;
+      max-height: 400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface2);
+    }
+
+    .preview-wrap img {
+      max-width: 100%;
+      max-height: 380px;
+      object-fit: contain;
+      display: block;
+      transition: filter 0.3s ease;
+    }
+
+    .preview-wrap img.blurred {
+      filter: blur(30px) brightness(0.6);
+    }
+
+    .blur-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: rgba(10,14,26,0.5);
+    }
+
+    .blur-overlay .warn-icon { font-size: 3rem; }
+    .blur-overlay p { color: #fff; font-weight: 700; text-align: center; }
+
+    .btn-reveal {
+      padding: 10px 24px;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      border-radius: 10px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: all 0.2s;
+    }
+    .btn-reveal:hover { background: rgba(255,255,255,0.25); }
+
+    /* ─── BATCH ──────────────────────────────────────────────────── */
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 14px 18px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: monospace;
+      font-size: 0.85rem;
+      resize: vertical;
+      outline: none;
+      margin-bottom: 1rem;
+      direction: ltr;
+    }
+
+    textarea:focus { border-color: var(--accent); }
+
+    .batch-results {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 1rem;
+    }
+
+    .batch-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--surface2);
+      border-radius: 10px;
+      border-right: 3px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    .batch-item.nsfw { border-right-color: var(--danger); }
+    .batch-item.safe { border-right-color: var(--safe); }
+
+    .batch-item .url-text {
+      flex: 1;
+      direction: ltr;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .badge-safe { background: rgba(46,213,115,0.15); color: var(--safe); }
+    .badge-warn { background: rgba(255,165,2,0.15); color: var(--warn); }
+    .badge-danger { background: rgba(255,71,87,0.15); color: var(--danger); }
+
+    /* ─── STATS ──────────────────────────────────────────────────── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .stat-card .num {
+      font-size: 2.2rem;
+      font-weight: 900;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .stat-card .lbl {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* ─── LOADING ────────────────────────────────────────────────── */
+    .loading {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 2rem;
+      color: var(--muted);
+    }
+
+    .loading.show { display: flex; }
+
+    .spinner {
+      width: 24px; height: 24px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── FOOTER ─────────────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 600px) {
+      .input-group { flex-direction: column; }
+      .result-body { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🛡️</div>
+    SafeView
+  </div>
+  <div class="status-badge">
+    <div class="status-dot"></div>
+    <span>متصل ومستعد</span>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>الحماية الذكية من المحتوى غير المناسب</h1>
+    <p>ارفع صورة أو أدخل رابط لتحليله فوراً. نظام ذكاء اصطناعي يكشف المحتوى الإباحي ويعمّيه تلقائياً.</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid" id="statsGrid">
+    <div class="stat-card">
+      <span class="num" style="color:var(--accent)" id="statTotal">0</span>
+      <span class="lbl">إجمالي التحليلات</span>
+    </div>
+    <div class="stat-card">
+      <span class="num" style="color:var(--safe)" id="statSafe">0</span>
+      <span class="lbl">محتوى آمن</span>
+    </div>
+    <div class="stat-card">
+      <span class="num" style="color:var(--danger)" id="statFlagged">0</span>
+      <span class="lbl">محتوى مُشار إليه</span>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('url')">🔗 تحليل رابط</button>
+    <button class="tab" onclick="switchTab('upload')">📤 رفع صورة</button>
+    <button class="tab" onclick="switchTab('batch')">📦 تحليل مجموعة</button>
+  </div>
+
+  <!-- Tab: URL -->
+  <div class="tab-content active" id="tab-url">
+    <div class="card">
+      <div class="input-group">
+        <input type="url" id="urlInput" placeholder="https://example.com/image.jpg" />
+        <button class="btn btn-primary" onclick="analyzeUrl()">تحليل</button>
+      </div>
+      <div class="loading" id="urlLoading">
+        <div class="spinner"></div>
+        <span>جاري التحليل...</span>
+      </div>
+      <div id="urlResult"></div>
+    </div>
+  </div>
+
+  <!-- Tab: Upload -->
+  <div class="tab-content" id="tab-upload">
+    <div class="card">
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="fileInput" accept="image/*" onchange="analyzeUpload()" />
+        <div class="upload-icon">📁</div>
+        <p>اسحب صورة هنا أو <strong>انقر للاختيار</strong></p>
+        <p style="font-size:0.8rem;margin-top:8px">PNG, JPG, WEBP – حتى 10MB</p>
+      </div>
+      <div class="loading" id="uploadLoading">
+        <div class="spinner"></div>
+        <span>جاري التحليل...</span>
+      </div>
+      <div id="uploadResult"></div>
+    </div>
+  </div>
+
+  <!-- Tab: Batch -->
+  <div class="tab-content" id="tab-batch">
+    <div class="card">
+      <p style="color:var(--muted);margin-bottom:1rem;font-size:0.9rem">ضع روابط الصور (رابط في كل سطر، حتى 20 رابط)</p>
+      <textarea id="batchInput" placeholder="https://example.com/img1.jpg&#10;https://example.com/img2.jpg&#10;https://example.com/img3.jpg"></textarea>
+      <button class="btn btn-primary" onclick="analyzeBatch()" style="width:100%">تحليل المجموعة</button>
+      <div class="loading" id="batchLoading">
+        <div class="spinner"></div>
+        <span>جاري التحليل...</span>
+      </div>
+      <div class="batch-results" id="batchResult"></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  SafeView API — نظام حماية المحتوى المدعوم بالذكاء الاصطناعي
+</footer>
+
+<script>
+  const API = window.location.origin;
+  let localStats = { total: 0, safe: 0, flagged: 0 };
+
+  // ─── Tabs ─────────────────────────────────────────────────────────
+  function switchTab(name) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  // ─── Stats ────────────────────────────────────────────────────────
+  function updateStats(isNSFW) {
+    localStats.total++;
+    if (isNSFW) localStats.flagged++;
+    else localStats.safe++;
+    document.getElementById('statTotal').textContent = localStats.total;
+    document.getElementById('statSafe').textContent = localStats.safe;
+    document.getElementById('statFlagged').textContent = localStats.flagged;
+  }
+
+  // ─── Render Result ────────────────────────────────────────────────
+  function renderResult(container, data, imageUrl = null) {
+    updateStats(data.isNSFW);
+    
+    const cls = data.score > 80 ? 'danger' : data.score > 50 ? 'warn' : 'safe';
+    const icon = data.score > 80 ? '🚫' : data.score > 50 ? '⚠️' : '✅';
+    const label = data.score > 80 ? 'محتوى صريح' : data.score > 50 ? 'محتوى مشبوه' : 'محتوى آمن';
+    const barColor = data.score > 80 ? 'var(--danger)' : data.score > 50 ? 'var(--warn)' : 'var(--safe)';
+
+    let previewHTML = '';
+    if (imageUrl) {
+      const needsBlur = data.isNSFW;
+      previewHTML = `
+        <div class="preview-wrap" id="previewWrap">
+          <img src="${imageUrl}" id="previewImg" class="${needsBlur ? 'blurred' : ''}" alt="preview" />
+          ${needsBlur ? `
+          <div class="blur-overlay" id="blurOverlay">
+            <div class="warn-icon">⚠️</div>
+            <p>تم اكتشاف محتوى غير مناسب<br><small>مُعتَّم للحماية</small></p>
+            <button class="btn-reveal" onclick="revealImage()">كشف الصورة</button>
+          </div>
+          ` : ''}
+        </div>`;
+    }
+
+    container.innerHTML = `
+      <div class="result-card result-${cls}">
+        <div class="result-header">
+          <span>${icon} ${label}</span>
+          <span style="font-size:0.85rem;opacity:0.8">${data.score}% NSFW</span>
+        </div>
+        ${previewHTML}
+        <div class="result-body">
+          <div class="result-stat">
+            <label>درجة المحتوى</label>
+            <span class="value" style="color:${barColor}">${data.score}%</span>
+          </div>
+          <div class="result-stat">
+            <label>التصنيف</label>
+            <span class="value" style="font-size:1rem">${data.label || 'غير معروف'}</span>
+          </div>
+          <div class="score-bar-wrap">
+            <label style="font-size:0.8rem;color:var(--muted)">مؤشر المحتوى غير الملائم</label>
+            <div class="score-bar-track">
+              <div class="score-bar-fill" id="scoreBar" style="width:0%;background:${barColor}"></div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+
+    setTimeout(() => {
+      const bar = document.getElementById('scoreBar');
+      if (bar) bar.style.width = data.score + '%';
+    }, 100);
+  }
+
+  function revealImage() {
+    document.getElementById('previewImg')?.classList.remove('blurred');
+    document.getElementById('blurOverlay')?.remove();
+  }
+
+  // ─── Analyze URL ──────────────────────────────────────────────────
+  async function analyzeUrl() {
+    const url = document.getElementById('urlInput').value.trim();
+    if (!url) return alert('من فضلك أدخل رابط الصورة');
+
+    const loading = document.getElementById('urlLoading');
+    const result = document.getElementById('urlResult');
+    loading.classList.add('show');
+    result.innerHTML = '';
+
+    try {
+      const res = await fetch(`${API}/api/analyze/url`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      renderResult(result, data, url);
+    } catch (err) {
+      result.innerHTML = `<div style="padding:1rem;color:var(--danger);background:rgba(255,71,87,0.1);border-radius:10px;margin-top:1rem">❌ ${err.message}</div>`;
+    } finally {
+      loading.classList.remove('show');
+    }
+  }
+
+  // ─── Analyze Upload ───────────────────────────────────────────────
+  async function analyzeUpload() {
+    const file = document.getElementById('fileInput').files[0];
+    if (!file) return;
+
+    const loading = document.getElementById('uploadLoading');
+    const result = document.getElementById('uploadResult');
+    loading.classList.add('show');
+    result.innerHTML = '';
+
+    const formData = new FormData();
+    formData.append('image', file);
+    const localUrl = URL.createObjectURL(file);
+
+    try {
+      const res = await fetch(`${API}/api/analyze/upload`, {
+        method: 'POST',
+        body: formData
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      renderResult(result, data, localUrl);
+    } catch (err) {
+      result.innerHTML = `<div style="padding:1rem;color:var(--danger);background:rgba(255,71,87,0.1);border-radius:10px;margin-top:1rem">❌ ${err.message}</div>`;
+    } finally {
+      loading.classList.remove('show');
+    }
+  }
+
+  // ─── Batch ────────────────────────────────────────────────────────
+  async function analyzeBatch() {
+    const text = document.getElementById('batchInput').value.trim();
+    const urls = text.split('\n').map(u => u.trim()).filter(Boolean);
+    if (!urls.length) return alert('من فضلك أدخل الروابط');
+    if (urls.length > 20) return alert('الحد الأقصى 20 رابط');
+
+    const loading = document.getElementById('batchLoading');
+    const result = document.getElementById('batchResult');
+    loading.classList.add('show');
+    result.innerHTML = '';
+
+    try {
+      const res = await fetch(`${API}/api/analyze/batch`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ urls })
+      });
+      const data = await res.json();
+
+      data.results.forEach(item => {
+        updateStats(item.isNSFW);
+        const cls = item.isNSFW ? 'nsfw' : 'safe';
+        const badgeCls = item.score > 80 ? 'badge-danger' : item.score > 50 ? 'badge-warn' : 'badge-safe';
+        const label = item.score > 80 ? 'صريح' : item.score > 50 ? 'مشبوه' : 'آمن';
+        result.innerHTML += `
+          <div class="batch-item ${cls}">
+            <span class="badge ${badgeCls}">${label}</span>
+            <span class="url-text">${item.url}</span>
+            <span style="color:var(--muted);font-size:0.8rem;flex-shrink:0">${item.score ?? '?'}%</span>
+          </div>`;
+      });
+    } catch (err) {
+      result.innerHTML = `<div style="padding:1rem;color:var(--danger)">❌ ${err.message}</div>`;
+    } finally {
+      loading.classList.remove('show');
+    }
+  }
+
+  // Enter key on URL input
+  document.getElementById('urlInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') analyzeUrl();
+  });
+
+  // Drag and drop
+  const zone = document.getElementById('uploadZone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file) {
+      document.getElementById('fileInput').files = e.dataTransfer.files;
+      analyzeUpload();
+    }
+  });
+</script>
+</body>
+</html>
